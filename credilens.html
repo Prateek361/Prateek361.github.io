@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CrediLens | Prateek Mukhija</title>
+<meta name="description" content="CrediLens: credit risk prediction with XGBoost, Logistic Regression and Random Forest, with data preprocessing, results and downloads." />
+<meta name="color-scheme" content="light dark" />
+
+<!-- Apply the saved (or OS-preferred) theme before first paint to avoid a flash -->
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.classList.add('js');
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- SVG icon sprite (used with <use href="#i-name">) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><path d="m8.21 13.89-1.21 9.11 5-3 5 3-1.21-9.12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="header" id="header">
+  <div class="header-inner">
+    <a href="index.html" class="logo" aria-label="Prateek Mukhija, home">Prateek Mukhija</a>
+
+    <nav class="navbar" id="navbar" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="skills.html">Skills</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navbar">
+        <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-head">
+    <div class="container">
+      <a class="back" href="projects.html">&larr; All projects</a>
+      <h1 class="page-title">CrediLens: credit risk prediction with machine learning</h1>
+      <p class="lead">
+        A team project comparing XGBoost, Logistic Regression and Random Forest on 32,581 real consumer loan records. Built for the Machine Learning course, B.Tech CSE 3A, Manav Rachna University.
+      </p>
+      <ul class="chips"><li>Python</li><li>scikit-learn</li><li>pandas</li><li>XGBoost</li><li>Google Colab</li></ul>
+      <nav class="jump" aria-label="On this page">
+        <a href="#problem">Problem</a>
+        <a href="#preprocessing">Data preprocessing</a>
+        <a href="#model">My model</a>
+        <a href="#results">Results</a>
+        <a href="#poster">Poster</a>
+        <a href="#files">Files</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="container case">
+
+    <section class="case-block" id="problem">
+      <h2>The problem</h2>
+      <p>
+        A lender loses principal when it approves a loan that defaults, and loses interest income when it rejects a borrower who would have repaid. The goal was to predict loan default (<code>loan_status</code>) from borrower and loan details, while avoiding data leakage and handling a heavy class imbalance.
+      </p>
+      <dl class="stats">
+        <div><dt>Loan records</dt><dd>32,581</dd></div>
+        <div><dt>Predictors</dt><dd>11</dd></div>
+        <div><dt>Defaults</dt><dd>21.82%</dd></div>
+        <div><dt>Repaid : default</dt><dd>3.58 : 1</dd></div>
+      </dl>
+      <p class="note">
+        Source: the Kaggle Credit Risk Dataset. 7 numerical and 4 categorical predictors, including income, loan amount, interest rate, loan grade and credit history length.
+      </p>
+    </section>
+
+    <section class="case-block" id="preprocessing">
+      <h2>Data preprocessing</h2>
+      <p>
+        Raw loan data is messy, and a model is only as good as what it is fed. These are the seven steps I followed on the Logistic Regression pipeline, each with the chart that justified it.
+      </p>
+
+      <ol class="pp-list">
+
+        <li class="pp-step">
+          <div class="pp-text">
+            <h3>Inspect the raw data</h3>
+            <p>The first look showed impossible values: an applicant aged 144, an employment length of 123 years, and a top income of 6,000,000 against a median of 55,000. The histograms show a long, thin tail far from where almost all applicants sit.</p>
+          </div>
+          <figure class="figure">
+            <img src="assets/eda-distributions.webp" alt="Histograms of applicant age and employment length. Most values are below 40, with a thin tail reaching 144 years of age and 123 years of employment." width="1023" height="393" loading="lazy" />
+            <figcaption>Raw age and employment length, before cleaning.</figcaption>
+          </figure>
+        </li>
+
+        <li class="pp-step">
+          <div class="pp-text">
+            <h3>Check the class balance</h3>
+            <p>Only about one loan in five defaults. A model that predicts "repaid" for everyone would be 78.18% accurate and catch no defaults, so accuracy alone is a poor score. This shaped the choice to tune on PR-AUC and to pick the decision threshold carefully.</p>
+          </div>
+          <figure class="figure figure-plain">
+            <div class="stack" role="img" aria-label="Repaid loans 78.18 percent, 25,473 records. Defaulted loans 21.82 percent, 7,108 records.">
+              <span class="seg-a" style="flex:78.18">Repaid 78.18%</span>
+              <span class="seg-b" style="flex:21.82">21.82%</span>
+            </div>
+            <dl class="legend-counts">
+              <div><dt>Repaid (0)</dt><dd>25,473</dd></div>
+              <div><dt>Default (1)</dt><dd>7,108</dd></div>
+            </dl>
+            <figcaption>Target distribution, all 32,581 raw records.</figcaption>
+          </figure>
+        </li>
+
+        <li class="pp-step">
+          <div class="pp-text">
+            <h3>Look at correlations</h3>
+            <p>Loan-to-income ratio (0.38) and interest rate (0.34) have the strongest link to default. Age and credit history length move together (0.86), which is worth knowing because a linear model can be unsettled by near-duplicate inputs.</p>
+          </div>
+          <figure class="figure">
+            <img src="assets/eda-correlation.webp" alt="Correlation heatmap of the numeric features. Age and credit history length correlate at 0.86; loan percent of income correlates with default at 0.38 and interest rate at 0.34." width="880" height="689" loading="lazy" />
+            <figcaption>Correlation between numeric features and the default flag.</figcaption>
+          </figure>
+        </li>
+
+        <li class="pp-step">
+          <div class="pp-text">
+            <h3>Remove duplicates and impossible records</h3>
+            <p>I dropped 165 exact duplicate rows, kept ages from 18 to 99, and removed impossible employment lengths (60 years or more, or longer than the applicant's age). Rows with a <em>missing</em> employment length were kept, to be imputed later, so the model sees more real data.</p>
+          </div>
+          <figure class="figure figure-plain">
+            <div class="flow" role="img" aria-label="Row count falls from 32,581 to 32,416 after removing 165 duplicates, then to 32,409 after removing 7 invalid records.">
+              <div class="node"><strong>32,581</strong><small>raw rows</small></div>
+              <span class="arrow"><small>&minus;165</small>duplicates</span>
+              <div class="node"><strong>32,416</strong><small>unique rows</small></div>
+              <span class="arrow"><small>&minus;7</small>invalid values</span>
+              <div class="node node-final"><strong>32,409</strong><small>clean rows</small></div>
+            </div>
+            <figcaption>Only 172 rows (0.5%) were removed in total.</figcaption>
+          </figure>
+        </li>
+
+        <li class="pp-step">
+          <div class="pp-text">
+            <h3>Fill in missing values</h3>
+            <p>Two columns had gaps. Numeric gaps are filled with the median, which is not thrown off by extreme values. Category gaps get a "Missing" label. This runs inside the pipeline, so each fold learns its medians from training data only.</p>
+          </div>
+          <figure class="figure figure-plain">
+            <ul class="bars bars-single" aria-label="Missing values by column">
+              <li><span class="bar-label">Interest rate</span><span class="bar-track"><span class="bar-fill" style="--w:95.6%"></span></span><span class="bar-value">9.56%</span></li>
+              <li><span class="bar-label">Employment length</span><span class="bar-track"><span class="bar-fill" style="--w:27.5%"></span></span><span class="bar-value">2.75%</span></li>
+            </ul>
+            <figcaption>Share of values missing in the raw data. No other column has gaps.</figcaption>
+          </figure>
+        </li>
+
+        <li class="pp-step">
+          <div class="pp-text">
+            <h3>Split into train and test</h3>
+            <p>An 80:20 stratified split with a fixed seed keeps the default rate the same in both parts (21.88% overall) and makes the result repeatable. The test set stays untouched until the final scoring.</p>
+          </div>
+          <figure class="figure figure-plain">
+            <div class="stack" role="img" aria-label="Training set 25,927 rows, 80 percent. Test set 6,482 rows, 20 percent.">
+              <span class="seg-a" style="flex:80">Train 25,927</span>
+              <span class="seg-b" style="flex:20">6,482</span>
+            </div>
+            <dl class="legend-counts">
+              <div><dt>Train (80%)</dt><dd>25,927</dd></div>
+              <div><dt>Test (20%)</dt><dd>6,482</dd></div>
+            </dl>
+            <figcaption>The 32,409 clean rows, split 80:20 and stratified on the default flag.</figcaption>
+          </figure>
+        </li>
+
+        <li class="pp-step">
+          <div class="pp-text">
+            <h3>Scale and encode</h3>
+            <p>Logistic Regression is sensitive to scale, so the 7 numeric columns are standardised. The 4 text columns (home ownership, loan intent, loan grade, prior default) are one-hot encoded into 0/1 columns. In total the model sees 26 inputs.</p>
+          </div>
+          <figure class="figure figure-plain">
+            <div class="lanes">
+              <div class="lane">
+                <span class="lane-title">7 numeric columns</span>
+                <div class="flow flow-small">
+                  <div class="node"><small>Fill gaps</small><strong>Median</strong></div>
+                  <span class="arrow arrow-only" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
+                  <div class="node"><small>Scale</small><strong>StandardScaler</strong></div>
+                </div>
+              </div>
+              <div class="lane">
+                <span class="lane-title">4 category columns</span>
+                <div class="flow flow-small">
+                  <div class="node"><small>Fill gaps</small><strong>"Missing"</strong></div>
+                  <span class="arrow arrow-only" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
+                  <div class="node"><small>Encode</small><strong>One-hot</strong></div>
+                </div>
+              </div>
+              <div class="lane-result"><strong>26</strong> model inputs: 7 numeric and 19 one-hot columns</div>
+            </div>
+            <figcaption>Both lanes run inside one scikit-learn Pipeline, so test data never leaks into training.</figcaption>
+          </figure>
+        </li>
+      </ol>
+
+      <p class="note">
+        Teammate note: Dheeraj's XGBoost pipeline also capped extreme values using the 1.5&times; IQR rule, fitted on training data only. Random Forest and XGBoost skip scaling because tree models do not need it.
+      </p>
+    </section>
+
+    <section class="case-block case-mine" id="model">
+      <h2>My part: Logistic Regression</h2>
+      <p>
+        I owned the linear baseline: a model that is fast, gives probabilities directly, and can be explained through odds ratios, which is why banks have long used it for scorecards.
+      </p>
+      <ul class="list">
+        <li>Built the preprocessing above and a 5-fold stratified cross-validation setup optimising PR-AUC.</li>
+        <li>Ran a 10-candidate <code>GridSearchCV</code> over C (0.01 to 100) and class weighting. The best setting was C = 10 with no class weights (CV PR-AUC 0.7280).</li>
+        <li>Moving the baseline threshold from 0.50 to 0.65 cut false positives from 949 to 499 (47.4% fewer). The tuned model uses an out-of-fold threshold of 0.36.</li>
+        <li>Confirmed with a calibration curve that the tuned model's probabilities are well calibrated.</li>
+      </ul>
+
+      <h3>What drives default risk in the model</h3>
+      <p class="note">Odds ratios: how much the odds of default multiply when the feature is present.</p>
+      <ul class="bars bars-single" aria-label="Top risk factors by odds ratio">
+        <li><span class="bar-label">Loan grade G</span><span class="bar-track"><span class="bar-fill" style="--w:100%"></span></span><span class="bar-value">14.97</span></li>
+        <li><span class="bar-label">Loan-to-income ratio (per +1 SD)</span><span class="bar-track"><span class="bar-fill" style="--w:27.4%"></span></span><span class="bar-value">4.09</span></li>
+        <li><span class="bar-label">Loan grade F</span><span class="bar-track"><span class="bar-fill" style="--w:22.7%"></span></span><span class="bar-value">3.40</span></li>
+        <li><span class="bar-label">Renting a home</span><span class="bar-track"><span class="bar-fill" style="--w:16.2%"></span></span><span class="bar-value">2.43</span></li>
+        <li><span class="bar-label">Loan grade E</span><span class="bar-track"><span class="bar-fill" style="--w:16.0%"></span></span><span class="bar-value">2.40</span></li>
+      </ul>
+    </section>
+
+    <section class="case-block" id="results">
+      <h2>Results: three models, one test protocol</h2>
+      <p>
+        Every model was tuned with 5-fold cross-validation and scored on held-out data. XGBoost (Dheeraj Rai, team leader) and Random Forest (Tushar) used the identical 6,305-row test set. Logistic Regression (mine) used its own 6,482-row test set, because it keeps rows with a missing employment length.
+      </p>
+
+      <div class="legend" aria-hidden="true">
+        <span><i class="dot dot-xgb"></i>XGBoost</span>
+        <span><i class="dot dot-rf"></i>Random Forest</span>
+        <span><i class="dot dot-lr"></i>Logistic Regression (mine)</span>
+      </div>
+
+      <div class="metric-groups">
+        <div class="metric">
+          <h3>ROC-AUC</h3>
+          <ul class="bars">
+            <li class="m-xgb"><span class="bar-track"><span class="bar-fill" style="--w:95%"></span></span><span class="bar-value">0.95</span></li>
+            <li class="m-rf"><span class="bar-track"><span class="bar-fill" style="--w:93.98%"></span></span><span class="bar-value">0.94</span></li>
+            <li class="m-lr"><span class="bar-track"><span class="bar-fill" style="--w:87.03%"></span></span><span class="bar-value">0.87</span></li>
+          </ul>
+        </div>
+        <div class="metric">
+          <h3>PR-AUC</h3>
+          <ul class="bars">
+            <li class="m-xgb"><span class="bar-track"><span class="bar-fill" style="--w:91%"></span></span><span class="bar-value">0.91</span></li>
+            <li class="m-rf"><span class="bar-track"><span class="bar-fill" style="--w:89.47%"></span></span><span class="bar-value">0.89</span></li>
+            <li class="m-lr"><span class="bar-track"><span class="bar-fill" style="--w:71.9%"></span></span><span class="bar-value">0.72</span></li>
+          </ul>
+        </div>
+        <div class="metric">
+          <h3>F1 (default class)</h3>
+          <ul class="bars">
+            <li class="m-xgb"><span class="bar-track"><span class="bar-fill" style="--w:83.79%"></span></span><span class="bar-value">0.84</span></li>
+            <li class="m-rf"><span class="bar-track"><span class="bar-fill" style="--w:83.32%"></span></span><span class="bar-value">0.83</span></li>
+            <li class="m-lr"><span class="bar-track"><span class="bar-fill" style="--w:67.61%"></span></span><span class="bar-value">0.68</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Held-out test metrics, scrollable">
+        <table>
+          <caption class="sr-only">Held-out test results for the three models</caption>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">ROC-AUC</th><th scope="col">PR-AUC</th><th scope="col">False pos.</th><th scope="col">False neg.</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">XGBoost</th><td>0.9375</td><td>0.9532</td><td>0.7474</td><td>0.8379</td><td>0.95</td><td>0.91</td><td>50</td><td>344</td></tr>
+            <tr><th scope="row">Random Forest</th><td>0.9369</td><td>0.9707</td><td>0.7298</td><td>0.8332</td><td>0.9398</td><td>0.8947</td><td>30</td><td>368</td></tr>
+            <tr class="row-mine"><th scope="row">Logistic Regression</th><td>0.8584</td><td>0.6766</td><td>0.6756</td><td>0.6761</td><td>0.8703</td><td>0.7190</td><td>458</td><td>460</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Precision, recall, F1 and PR-AUC are for the default class. Source: team project report, Table 6.1.</p>
+
+      <h3>What we found</h3>
+      <ul class="list">
+        <li>Tuned and calibrated XGBoost came out on top, with the best ROC-AUC, PR-AUC, recall, F1 and Brier score (0.0517). It is the recommended model.</li>
+        <li>Random Forest made the fewest false alarms (30), so it flags a borrower as risky only when it is very sure.</li>
+        <li>Logistic Regression scored lowest on accuracy, but it generalised steadily and explains each decision through odds ratios. Banks value that for transparent scorecards.</li>
+        <li>Plain accuracy misleads here: predicting "repaid" for everyone scores 78.18% and catches zero defaults. That is why we tuned on PR-AUC.</li>
+      </ul>
+    </section>
+
+    <section class="case-block" id="poster">
+      <h2>The poster</h2>
+      <a class="poster" href="files/CrediLens_Poster.png" target="_blank" rel="noopener noreferrer">
+        <img src="assets/poster-preview.webp" alt="CrediLens research poster showing the dataset, pipeline, model comparison and conclusions" width="1400" height="1866" loading="lazy" />
+      </a>
+    </section>
+
+    <section class="case-block" id="files">
+      <h2>Project files</h2>
+      <p>Everything behind the project. Open the notebook in Google Colab or Jupyter, or download any file.</p>
+      <ul class="files">
+        <li>
+          <a href="files/CrediLens_Logistic_Regression.ipynb" download>
+            <svg class="icon file-icon" aria-hidden="true"><use href="#i-code"/></svg>
+            <span class="file-meta"><strong>Colab notebook</strong><small>Logistic Regression pipeline, .ipynb, 0.7 MB</small></span>
+            <svg class="icon dl" aria-hidden="true"><use href="#i-download"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="files/CrediLens_Project_Report.docx" download>
+            <svg class="icon file-icon" aria-hidden="true"><use href="#i-doc"/></svg>
+            <span class="file-meta"><strong>Project report</strong><small>Full written report, .docx, 6.2 MB</small></span>
+            <svg class="icon dl" aria-hidden="true"><use href="#i-download"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="files/CrediLens_Poster.png" download>
+            <svg class="icon file-icon" aria-hidden="true"><use href="#i-image"/></svg>
+            <span class="file-meta"><strong>Research poster</strong><small>Full-resolution image, .png, 4.8 MB</small></span>
+            <svg class="icon dl" aria-hidden="true"><use href="#i-download"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="files/CrediLens_ML_Bakeoff.xlsx" download>
+            <svg class="icon file-icon" aria-hidden="true"><use href="#i-table"/></svg>
+            <span class="file-meta"><strong>Model bake-off sheet</strong><small>Dataset sample and XGBoost tuning log, .xlsx, 30 KB</small></span>
+            <svg class="icon dl" aria-hidden="true"><use href="#i-download"/></svg>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p>&copy; <span id="year">2026</span> Prateek Mukhija</p>
+    <a href="#main">Back to top</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
